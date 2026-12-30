@@ -12,12 +12,14 @@ Formalizes:
      `(1575 * (8 - r)) / 46 < 100489 / 780 < 648 / 5`.
    - `j73_s7_star_ptolemy_upper_bound`: directly from 4-point Ptolemy `d_1^2 ≤ 2 d_2^2` and the
      15-vertex star capacity inequality `16 d_1 + 12 d_2 ≤ 15` (`d_1, d_2 ≥ 0`), proves over `Rat`
-     that `210 d_1 < 128648716 / 1000000 < 100489 / 780 < 648 / 5`.
+     both endpoint polynomial signs `P(128648715 / 1000000) > 0 > P(128648716 / 1000000)` and
+     `210 d_1 < 128648716 / 1000000 < 100489 / 780 < 648 / 5`.
    - `j73_fano_apex_15_slice_ceiling`: for every `k ∈ {0, ..., 14}`,
      `tripodOmega (min 81 (42 + 3k)) (3k) (84 - 3k) ≤ 100489 / 780`.
-2. **Exact 35-vertex `J(7,3)` 21-`K_5` partition & negative-type kernel metric `d_0 = (5/8, 5/12, 5/8)`:**
+2. **Exact 35-vertex `J(7,3)` 12-regularity, 21-`K_5` partition & negative-type kernel metric `d_0`:**
    - `j73_pair_cliques_partition_210_edges`: machine-checks on the explicit 35 triples `C([7], 3)`
-     that the 21 pair-cliques `K_{ab} ≅ K_5` have size 5 and partition all 210 edges of `J(7,3)`.
+     that every vertex has degree 12 (`210` edges) and that the 21 pair-cliques `K_{ab} ≅ K_5`
+     have size 5 and partition all 210 edges of `J(7,3)`.
    - `j73_degree1_k5_cop_identity`: exact symbolic degree-1 identity
      `∑_{q < 21} ∑_{e ∈ K_5^{(q)}} d(e) = 525 / 4 - (25 / 4) ∑_{q < 21} cop(K_5^{(q)})(d)`.
    - `j73_kernel_metric_properties`: machine-checks `F(d_0) = 525 / 4`, `cop(K_5^{(q)})(d_0) = 0`
@@ -85,13 +87,18 @@ theorem j73_s7_proxy_below_fano_apex (r : Rat) (hr0 : 0 < r) (hr2 : (18 : Rat) �
 Directly over `Rat` (with zero square roots): for any `S_7`-invariant Ptolemaic pseudometric
 distances `d1, d2 ≥ 0` on `J(7,3)` satisfying 4-point Ptolemy `d1^2 ≤ 2 d2^2` on
 `({0,1,6},{0,2,6},{0,3,4},{3,4,6})` and the 15-vertex star capacity bound `16 d1 + 12 d2 ≤ 15`,
-the edge objective `F = 210 d1` satisfies
+the quadratic `P(F) = 46 F^2 - 25200 F + 2480625` satisfies
+`P(128648715 / 1000000) > 0 > P(128648716 / 1000000)` and the edge objective `F = 210 d1` satisfies
 `210 * d1 < 128648716 / 1000000 < 100489 / 780 < 648 / 5`. -/
 theorem j73_s7_star_ptolemy_upper_bound
     (d1 d2 : Rat)
     (_hd1 : 0 ≤ d1) (hd2 : 0 ≤ d2)
     (hPtol : d1 * d1 ≤ 2 * (d2 * d2))
     (hStar : 16 * d1 + 12 * d2 ≤ 15) :
+    0 < 46 * ((128648715 / 1000000 : Rat) * (128648715 / 1000000))
+          - 25200 * (128648715 / 1000000 : Rat) + 2480625 ∧
+    46 * ((128648716 / 1000000 : Rat) * (128648716 / 1000000))
+          - 25200 * (128648716 / 1000000 : Rat) + 2480625 < 0 ∧
     210 * d1 < (128648716 / 1000000 : Rat) ∧
     (128648716 / 1000000 : Rat) < (100489 / 780 : Rat) ∧
     (100489 / 780 : Rat) < (648 / 5 : Rat) := by
@@ -104,9 +111,12 @@ theorem j73_s7_star_ptolemy_upper_bound
     grind
   have hPoly : 0 ≤ (15 - 16 * d1) * (15 - 16 * d1) - 72 * (d1 * d1) := by grind
   let Fval : Rat := 210 * d1
+  let A : Rat := 128648715 / 1000000
   let B : Rat := 128648716 / 1000000
   have hF_ub : Fval ≤ 1575 / 8 := by grind
   have hFPoly : 0 ≤ 46 * (Fval * Fval) - 25200 * Fval + 2480625 := by grind
+  have hAPoly : 0 < 46 * (A * A) - 25200 * A + 2480625 := by
+    dsimp [A]; grind
   have hBPoly : 46 * (B * B) - 25200 * B + 2480625 < 0 := by
     dsimp [B]; grind
   have hLtB : Fval < B := by
@@ -118,7 +128,7 @@ theorem j73_s7_star_ptolemy_upper_bound
     have hprod : (Fval - B) * (25200 - 46 * (Fval + B)) ≥ 0 :=
       Rat.mul_nonneg hge (by grind)
     grind
-  refine ⟨hLtB, by grind, by grind⟩
+  refine ⟨hAPoly, hBPoly, hLtB, by grind, by grind⟩
 
 /-- **Theorem (`j73_fano_apex_15_slice_ceiling`):**
 Across all 15 possible cardinality slices `|A| = k ∈ {0, ..., 14}` of a Full-Fano apex 3-colouring
@@ -260,6 +270,14 @@ def checkJ73PairCliquePartition : Bool :=
           else true
         else false
       else false
+  let allDeg12 := (List.range 35).all fun u =>
+    if hu : u < 35 then
+      let deg := (List.range 35).foldl (fun acc v =>
+        if hv : v < 35 then
+          if u != v && isJ73Edge ⟨u, hu⟩ ⟨v, hv⟩ then acc + 1 else acc
+        else acc) 0
+      deg == 12
+    else false
   let edgeCount210 :=
     ((List.range 35).foldl (fun acc u =>
       if hu : u < 35 then
@@ -268,11 +286,11 @@ def checkJ73PairCliquePartition : Bool :=
             if u < v && isJ73Edge ⟨u, hu⟩ ⟨v, hv⟩ then acc2 + 1 else acc2
           else acc2) 0
       else acc) 0) == 210
-  validTriples && distinctTriples && validCliques && exactEdgeCover && edgeCount210
+  validTriples && distinctTriples && validCliques && exactEdgeCover && allDeg12 && edgeCount210
 
 /-- **Theorem (`j73_pair_cliques_partition_210_edges`):**
 Kernel-verified proof (`decide`, zero `native_decide`) that the 35 explicit 3-subsets of `[7]`
-have 210 edges partitioned uniquely into the 21 `K_5` pair-cliques `K_{ab}`. -/
+form a 12-regular graph whose 210 edges are partitioned uniquely into the 21 `K_5` pair-cliques `K_{ab}`. -/
 theorem j73_pair_cliques_partition_210_edges :
     checkJ73PairCliquePartition = true := by
   decide

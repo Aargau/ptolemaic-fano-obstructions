@@ -1431,12 +1431,74 @@ def verify_f7_class02_packed(cert_dir: Path) -> tuple[int, F, F]:
 # ============================================================================
 
 def verify_g06_exact_gw_sdp_28_witness() -> tuple[F, int, F]:
-    """Verifies the explicit rank-6 S_3-invariant rational correlation matrix X in (1/18)*Z^{13x13}
-    proving SDP_GW(G_#06) == 28 = 4*7 (zero Goemans-Williamson clique-SDP gap despite non-(2,2)-bipartitionability),
-    while D = (1*1^T - X)/2 violates the triangle inequality by -2/9 (separating GW SDP from negative-type metrics)."""
+    """Verifies the exact 1D S_3-invariant optimal affine pencil X(t) (t = X_{10,11}) of diag(X) = 1,
+    X 1_{Q_a} = 0 (a = 1..7) on Class #06 (25 symmetric entry orbits, rank 24), proving that
+    D_{0,3} + D_{3,7} - D_{0,7} == -2/9 identically across the entire optimal face (independent of t),
+    and verifies the explicit rank-6 PSD witness X(1/3) in (1/18)*Z^{13x13} achieving SDP_GW(G_#06) == 28."""
     dc6 = T7_CATALOG[5][1]
-    n, _nc, cliques, edges, _auts = build_k4_graph_and_auts_exact(dc6, t=7)
-    assert n == 13 and len(edges) == 42
+    n, _nc, cliques, edges, auts = build_k4_graph_and_auts_exact(dc6, t=7)
+    assert n == 13 and len(edges) == 42 and len(auts) == 6
+
+    # 1. Exact zero-float RREF of the 25-variable S_3-invariant linear system diag(X)=1, X 1_{Q_a}=0
+    orb_map: dict[tuple[int, int], int] = {}
+    for i in range(n):
+        for j in range(i, n):
+            rep = min((min(g[i], g[j]), max(g[i], g[j])) for g in auts)
+            if rep not in orb_map:
+                orb_map[rep] = len(orb_map)
+    n_orbs = len(orb_map)
+    assert n_orbs == 25
+    entry_orb = [
+        [orb_map[min((min(g[i], g[j]), max(g[i], g[j])) for g in auts)] for j in range(n)]
+        for i in range(n)
+    ]
+    t_col = entry_orb[10][11]
+    rows: list[list[F]] = []
+    for i in range(n):
+        row = [F(0)] * (n_orbs + 1)
+        row[entry_orb[i][i]] = F(1)
+        row[n_orbs] = F(1)
+        rows.append(row)
+    for q_clq in cliques:
+        for i in range(n):
+            row = [F(0)] * (n_orbs + 1)
+            for j in q_clq:
+                row[entry_orb[i][j]] += F(1)
+            rows.append(row)
+
+    pivs: list[tuple[int, int]] = []
+    r_idx = 0
+    for col in range(n_orbs):
+        if col == t_col:
+            continue
+        piv_r = next((ri for ri in range(r_idx, len(rows)) if rows[ri][col] != 0), None)
+        if piv_r is None:
+            continue
+        rows[r_idx], rows[piv_r] = rows[piv_r], rows[r_idx]
+        pv = rows[r_idx][col]
+        rows[r_idx] = [val / pv for val in rows[r_idx]]
+        for ri in range(len(rows)):
+            if ri != r_idx and rows[ri][col] != 0:
+                fac = rows[ri][col]
+                rows[ri] = [rows[ri][k] - fac * rows[r_idx][k] for k in range(n_orbs + 1)]
+        pivs.append((r_idx, col))
+        r_idx += 1
+    assert len(pivs) == 24
+    for ri in range(r_idx, len(rows)):
+        assert all(val == 0 for val in rows[ri])
+
+    # Express every orbit entry as c0 + c1 * t (t = X_{10,11})
+    pencil: dict[int, tuple[F, F]] = {t_col: (F(0), F(1))}
+    for ri, col in pivs:
+        pencil[col] = (rows[ri][n_orbs], -rows[ri][t_col])
+    assert pencil[entry_orb[0][7]] == (F(-1, 3), F(0))
+    assert pencil[entry_orb[0][3]] == (F(25, 36), F(-1, 4))
+    assert pencil[entry_orb[3][7]] == (F(5, 12), F(1, 4))
+    tri_c0 = ((F(1) - pencil[entry_orb[0][3]][0]) + (F(1) - pencil[entry_orb[3][7]][0]) - (F(1) - pencil[entry_orb[0][7]][0])) / 2
+    tri_c1 = (-pencil[entry_orb[0][3]][1] - pencil[entry_orb[3][7]][1] + pencil[entry_orb[0][7]][1]) / 2
+    assert (tri_c0, tri_c1) == (F(-2, 9), F(0))
+
+    # 2. Explicit t = 1/3 witness X_#06 in (1/18)*Z^{13x13}
 
     x18 = (
         (18, 11, 11, 11, -16, -16, -16, -6, -6, -6, -13, -13, -13),
