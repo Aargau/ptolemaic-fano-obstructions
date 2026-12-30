@@ -1,0 +1,51 @@
+# Symmetry Breaking, Negative-Type Kernel Obstructions, and Minimal Four-Clique Decompositions in Ptolemaic Graph Relaxations
+
+Companion zero-floating-point Python standard-library verifiers (`verifiers/*.py`, `0` floating-point literals or references enforced via `ast.parse`, uncompressed zero-float JSON certificates `< 2.8 MiB` each with zero nested archives), zero-import Lean 4 (`leanprover/lean4:v4.37.1` over `Init`, `0 sorry`, `0 native_decide`) formalization, and manuscript source (`paper/ptolemaic_fano_obstructions.tex` and `.pdf`).
+
+---
+
+## Main Results
+
+1. **Exceptional Johnson Graph $J(7,3)$ (`35` vertices, `210` edges, $|\mathrm{Aut}(J(7,3))| = 5{,}040$):**
+   - **Exact Maximum Cut and Two-Step Fano Symmetry-Breaking Chain:** $\mathrm{MaxCut}(J(7,3)) = 126$ (two disjoint Fano planes), and
+     $$\kappa^{S_7}(J(7,3)) = \kappa_P^{S_7}(J(7,3)) = \frac{1575(8 - 3\sqrt{2})}{46} < \frac{100489}{780} = \max_{\pi^{-1}(2) = F_1} \omega < \frac{648}{5} = L(J(7,3)) < \frac{525}{4}.$$
+   - **Unconditional Pure-Stdlib Proof of $L(J(7,3)) = \frac{648}{5}$ (`0.21s`, zero external solvers):** Proved globally across all $3^{35}$ three-colorings via degree-$12$ cut parity ($x \equiv y \equiv z \pmod{2}$), $21$-clique per-$K_5$ deficit classification ($3x + 2y + 2z \le 414$), and branch-and-bound refutation ($\mathrm{MaxCut}(J(7,3) \setminus C_8^*) = 76 < 78$) of the unique remaining same-parity triple $(78, 48, 42)$.
+   - **Negative-Type Bose–Mesner Kernel Obstruction at $\frac{525}{4}$:** Global $S_7$-invariant Degree-2 certificate (`103` orbits across `177,906` monomials), exact pivoted rational $L D L^\top$ verification of the rank-`14`, nullity-`21` negative-type kernel metric $d_0 = (\frac{5}{8}, \frac{5}{12}, \frac{5}{8})$ ($\mathbf{1}\mathbf{1}^\top - 2D_0 \succeq 0$, all $21$ $\mathrm{cop}(K_5^{(q)})(d_0) = 0$, triangle slack $\ge \frac{5}{24}$, Ptolemy defect $-\frac{25}{576}$), and explicit $8$-polytabloid $\{-1, 0, +1\}^{35 \times 35}$ zero-diagonal fluctuation $H \in \mathrm{Sym}_0(V_3)$ annihilating all $21$ linearized $K_5$ copositive forms while achieving $+\frac{4}{315} > 0$ $S_7$-averaged quadratic Ptolemy repair.
+
+2. **Padded Fano Graph $F_7$ (`14` vertices, `42` edges, $|\mathrm{Aut}(F_7)| = 168$):**
+   - Resolves the $F_7$ half of Open Problem 11.1 of Tomar (`hexagon:2612.05119v3`):
+     $$\kappa(F_7) = \kappa_P(F_7) = L(F_7) = \frac{39601}{1456} = 28 - \frac{1167}{1456},$$
+     with equality attained among all admissible Ptolemaic pseudometrics if and only if $d$ belongs to the single transitive $\mathrm{PSL}(2,7)$-orbit $\{d_1, \dots, d_{21}\}$ of $21$ $5 \mid 4 \mid 5$ tripod pseudometrics.
+
+3. **Minimal ($t = 7$) Non-$(2,2)$-Bipartitionable $K_4$-Decomposed Simple Graphs (`235,199` dual packings $\to$ `7` canonical classes):**
+   - Complete zero-float dual-packing census for $t \in \{4, 5, 6\}$ (`0` obstructions) and $t = 7$ (`7` non-isomorphic simple graphs, each admitting a **unique** edge partition into seven $K_4$ cliques with $|\mathrm{Aut}(G)| = |\mathrm{Aut}(G, \mathcal{K})|$).
+   - Exact rank-$6$ rational correlation matrix proving $\mathrm{SDP}_{\mathrm{GW}}(G_{\#06}) = 28 = 4 \times 7$ (with $-\frac{2}{9}$ triangle violation on $\frac{\mathbf{1}\mathbf{1}^\top - X}{2}$), contrasting with $\kappa(G_{\#06}) = \kappa_P(G_{\#06}) = \frac{39601}{1456}$.
+   - Universal Stage-1 local conical tripod isolation across all `13` `Aut(G)`-orbits of `#07, #05, #06, #01, #03` via cross-block $4$-point Ptolemy margin transport, global Degree-2 elimination of `#04` ($\kappa_P(G_{\#04}) < \frac{39601}{1456}$), and complete $4$-stage zero-float closure of five of the seven $t = 7$ classes (`#02 = F_7`, `#04`, `#05`, `#06`, `#07`), plus discrete verification of $g_4^L(t)$ ($t = 7..13$) and $\mathrm{MaxCut}(G_{10}) = L(G_{10}) = 39$.
+
+---
+
+## Repository Layout
+
+- `paper/ptolemaic_fano_obstructions.tex` & `paper/ptolemaic_fano_obstructions.pdf` — Manuscript source and compiled PDF.
+- `verifiers/verify_j73_and_f7.py` — Pure-stdlib zero-float verifier for $J(7,3)$ and $F_7$ (`12`-mutant `--selftest`).
+- `verifiers/verify_t7_k4_obstructions.py` — Pure-stdlib zero-float verifier and `< 2.8 MiB` certificate packer for $t = 7$ $K_4$-obstructions (`12`-mutant `--selftest`).
+- `verifiers/*.json` & `verifiers/README.txt` — Uncompressed zero-float rational certificates (`< 2.8 MiB` per file, zero nested archives) and `anc/` guide.
+- `lean/` — Zero-import Lean 4 (`v4.37.1` over `Init`) formalization of `19` theorems and `#print axioms` audit (`lean/Verify.lean`).
+
+---
+
+## Verification Commands
+
+```powershell
+python -I -B verifiers/verify_j73_and_f7.py --selftest
+python -I -B verifiers/verify_t7_k4_obstructions.py --selftest
+
+cd lean
+lake build PtolemaicFanoObstructions Verify
+```
+
+---
+
+## License
+
+All verification code, certificate JSON files, and Lean 4 formalizations are licensed under the Apache License, Version 2.0 (`LICENSE`); the manuscript in `paper/` is distributed under CC BY 4.0.

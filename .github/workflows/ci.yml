@@ -1,0 +1,35 @@
+name: Verify Certificates and Lean 4 Proofs
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run standalone zero-float J(7,3) and F_7 verifier (12-mutant selftest)
+        run: python -I -B verifiers/verify_j73_and_f7.py --selftest
+
+      - name: Run standalone zero-float t=7 K_4-obstructions verifier (12-mutant selftest)
+        run: python -I -B verifiers/verify_t7_k4_obstructions.py --selftest
+
+      - name: Install elan and build zero-import Lean 4 (v4.37.1) formalization
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+          cd lean
+          $HOME/.elan/bin/lake build PtolemaicFanoObstructions Verify

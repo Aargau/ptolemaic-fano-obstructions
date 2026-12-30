@@ -1,0 +1,12 @@
+name = "ptolemaicFanoObstructions"
+version = "0.1.0"
+defaultTargets = ["PtolemaicFanoObstructions", "Verify"]
+
+[leanOptions]
+autoImplicit = false
+
+[[lean_lib]]
+name = "PtolemaicFanoObstructions"
+
+[[lean_lib]]
+name = "Verify"
