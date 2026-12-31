@@ -34,6 +34,7 @@
 \newtheorem{corollary}[theorem]{Corollary}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{problem}[theorem]{Open Problem}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
@@ -486,8 +487,36 @@ bounding the opposite-sign residual by $\frac{\bar{d}_{Z_1 Z_2}}{\bar{d}_{XZ_1}}
 
 \begin{remark}[Covariance barrier and numerical diagnostics on Class~\#01]
 \label{rem:01-barrier}
-Whereas Class~\#03 ($14$ vertices, $|\mathrm{Aut}| = 12$, $4$ orbits) closes cleanly at degree~$2$/$3$ with $128$ Voronoi strips up to $\tau_{\max} = \frac{51}{4}$, Class~\#01 ($14$ vertices, dual sizes $(3, 2^{12})$, $|\mathrm{Aut}| = 36$, $9$ optimal $(14, 13, 8)$ tripods in two orbits of sizes $3$ and $6$ with Voronoi stabilizers of orders $2$ and $1$) exhibits a genuine degree-$2$ / symmetric-degree-$3$ covariance barrier on the intermediate defect annulus below $\tau_{\max} = \frac{53}{4}$. In auxiliary exploratory computations (whose floating-point figures below are numerical float64 solver output and are not used in any theorem), unpacked Stage~2 degree-$2$ Voronoi strips close $Y_{r_0} \in [\frac{1}{368}, \frac{1101}{128}]$ and $Y_{r_1} \in [\frac{1}{366}, \frac{31}{4}]$, but inside $[\frac{31}{4}, \frac{53}{4}]$: (i)~asymmetric degree-$2$ Voronoi relaxations plateau above $\frac{39601}{1456}$ (numerically $\approx 27.2075$ on $[\frac{1101}{128}, \frac{35}{4}]$ and $\approx 27.4693$ on $[11, \frac{45}{4}]$) by injecting diffuse zero-mean covariance $\Sigma = M_{1:,1:} - d_1 d_1^\top$ ($\mathrm{tr}(\Sigma) \approx 11.42$ across more than $10$ modes with leading eigenvalues $1.36, 1.09, 0.90, \dots$) that repairs four-point Ptolemy in expectation around a non-Ptolemaic first moment near $Y \approx 12.80$; (ii)~$\mathrm{Aut}(G_{\#01})$-invariant degree-$3$ relaxations average out Voronoi inequalities ($\mathbb{E}[Y_m - Y_0] = 0$) and admit multi-maximizer convex mixtures up to $y_{\mathrm{hull}} \approx 12.92$, stalling numerically at $\approx 27.5159$ even with full $92 \times 92$ localized PSD blocks; while (iii)~multi-start numerical primal searches across $\R^8$ Euclidean metrics ($\le 27.0711$), $4$--$7$-leaf tree metrics ($\le 27.198489$), and $91$-variable Ptolemaic nonlinear programs on $V_0 \cap \{Y_0 \in [11, \frac{45}{4}]\}$ ($\le 26.6008$, and $\le 26.64$ on the $11$-variable $\mathrm{Aut}$-invariant subspace) find no metric exceeding $\frac{39601}{1456}$. Closing the remaining gap $\kappa_P(G_{\#01}) \in [\frac{39601}{1456}, U_{\#01}^{\mathrm{Aut}}]$ appears to require degree-$4$ $\text{Ptolemy}^2$ or spatial branch-and-bound certificates.
+Whereas Class~\#03 ($14$ vertices, $|\mathrm{Aut}| = 12$, $4$ orbits) closes cleanly at degree~$2$/$3$ with $128$ Voronoi strips up to $\tau_{\max} = \frac{51}{4}$, Class~\#01 ($14$ vertices, dual sizes $(3, 2^{12})$, $|\mathrm{Aut}| = 36$, $9$ optimal $(14, 13, 8)$ tripods in two orbits of sizes $3$ and $6$ with Voronoi stabilizers of orders $2$ and $1$) exhibits a genuine degree-$2$ / symmetric-degree-$3$ covariance barrier on the intermediate defect annulus below $\tau_{\max} = \frac{53}{4}$. In auxiliary exploratory computations (whose floating-point figures below are numerical float64 solver output and are not used in any theorem), unpacked Stage~2 degree-$2$ Voronoi strips close $Y_{r_0} \in [\frac{1}{368}, \frac{1101}{128}]$ and $Y_{r_1} \in [\frac{1}{366}, \frac{31}{4}]$, but inside $[\frac{31}{4}, \frac{53}{4}]$: (i)~asymmetric degree-$2$ Voronoi relaxations plateau above $\frac{39601}{1456}$ (numerically $\approx 27.2075$ on $[\frac{1101}{128}, \frac{35}{4}]$ and $\approx 27.4693$ on $[11, \frac{45}{4}]$) by injecting diffuse zero-mean covariance $\Sigma = M_{1:,1:} - d_1 d_1^\top$ ($\mathrm{tr}(\Sigma) \approx 11.42$ across more than $10$ modes with leading eigenvalues $1.36, 1.09, 0.90, \dots$) that repairs four-point Ptolemy in expectation around a non-Ptolemaic first moment near $Y \approx 12.80$; (ii)~$\mathrm{Aut}(G_{\#01})$-invariant degree-$3$ relaxations average out Voronoi inequalities ($\mathbb{E}[Y_m - Y_0] = 0$) and admit multi-maximizer convex mixtures up to $y_{\mathrm{hull}} \approx 12.92$, stalling numerically at $\approx 27.5159$ even with full $92 \times 92$ localized PSD blocks; while (iii)~multi-start numerical primal searches across $\R^8$ Euclidean metrics ($\le 27.0711$), $4$--$7$-leaf tree metrics ($\le 27.198489$), and $91$-variable Ptolemaic nonlinear programs on $V_0 \cap \{Y_0 \in [11, \frac{45}{4}]\}$ ($\le 26.6008$, and $\le 26.64$ on the $11$-variable $\mathrm{Aut}$-invariant subspace) find no metric exceeding $\frac{39601}{1456}$. Closing the remaining gap $\kappa_P(G_{\#01}) \in [\frac{39601}{1456}, U_{\#01}^{\mathrm{Aut}}]$ appears to require degree-$4$ $\text{Ptolemy}^2$ or spatial branch-and-bound certificates (Open Problem~\ref{prob:g01}).
 \end{remark}
+
+\section{Open Problems}
+\label{sec:open-problems}
+
+We record three concrete finite-dimensional questions left open by our results, each with an explicit candidate threshold and localized search domain.
+
+\begin{problem}[Exact $\CAT$ and Ptolemaic constants of $t = 7$ Class~\#01 and $g_4(7)$]
+\label{prob:g01}
+Let $G_{\#01}$ be the $14$-vertex, $42$-edge minimal $t = 7$ $K_4$-decomposed simple graph with dual-size profile $(3, 2^{12})$ and $|\mathrm{Aut}(G_{\#01})| = 36$ (Table~\ref{tab:t7}). Theorem~\ref{thm:t7-partial}(b,d) reduces $g_4(7)$ across all $235{,}199$ seven-clique dual packings to $g_4(7) = 28 - \kappa_P(G_{\#01})$, certifies
+\[
+  \frac{39601}{1456} \;=\; L(G_{\#01}) \;\le\; \kappa(G_{\#01}) \;\le\; \kappa_P(G_{\#01}) \;<\; \frac{2201}{80},
+\]
+and excludes equality outside $\min_{m=1,\dots,9} Y_m(d) \in \{0\} \cup (\frac{1}{368}, \frac{53}{4})$ (narrowed in auxiliary degree-$2$ runs to $[\frac{31}{4}, \frac{53}{4}]$; Remark~\ref{rem:01-barrier}). Does $\kappa(G_{\#01}) = \kappa_P(G_{\#01}) = \frac{39601}{1456}$ (equivalently, $g_4(7) = \frac{1167}{1456}$), with equality attained exclusively on the nine $(14, 13, 8)$ tripod pseudometrics?
+\end{problem}
+
+\begin{problem}[Unrestricted $\CAT$ and Ptolemaic constants of $J(7,3)$ and $J(8,4)$]
+\label{prob:j73-j84}
+On the two exceptional Johnson graphs satisfying $\kappa_P < \kappa_m$ \cite[Theorems~6.3 and~6.11]{Tom26b}, Theorems~\ref{thm:j73-s7}--\ref{thm:j73-L} establish the strict symmetry-breaking chain $\kappa_P^{S_7}(J(7,3)) = \frac{1575(8 - 3\sqrt{2})}{46} < \frac{100489}{780} < \frac{648}{5} = L(J(7,3))$ and bracket the unrestricted constants inside
+\[
+  \frac{648}{5} \;\le\; \kappa(J(7,3)) \;\le\; \kappa_P(J(7,3)) \;\le\; \frac{525}{4} - \frac{1}{45000}.
+\]
+Does $\kappa(J(7,3)) = \kappa_P(J(7,3)) = \frac{648}{5}$ (attained on the punctured-Fano $(90, 36, 36)$ tripod orbit), and what are the exact values of $\kappa_P^{S_8}(J(8,4))$, $L(J(8,4))$, $\kappa(J(8,4))$, and $\kappa_P(J(8,4))$?
+\end{problem}
+
+\begin{problem}[$S_7$-invariant degree-$4$ sum-of-squares threshold on $J(7,3)$]
+\label{prob:j73-deg4}
+Theorem~\ref{thm:j73-kernel} proves that $S_7$-invariant degree-$2$ Positivstellensatz relaxations (and numerically degree-$3$ moment relaxations) on $J(7,3)$ plateau at $\frac{525}{4}$ because the signed eight-polytabloid zero-diagonal fluctuation $\Xi \in \mathrm{Sym}_0(V_3)$ repairs four-point Ptolemy in expectation around the rank-$14$ kernel metric $d_0 = (\frac{5}{8}, \frac{5}{12}, \frac{5}{8})$ while annihilating all $21$ $K_5$ copositive forms. Does the $S_7$-invariant degree-$4$ sum-of-squares relaxation (enforcing squared four-point Ptolemy inequalities and quartic box/copositive products) drop strictly below $\frac{525}{4}$, and does it reach $\kappa_P^{S_7}(J(7,3)) = \frac{1575(8 - 3\sqrt{2})}{46}$?
+\end{problem}
 
 \section{Verification, Zero-Import Lean 4 Formalization, and AI Contributions}
 \label{sec:verification}
