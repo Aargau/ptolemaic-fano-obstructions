@@ -25,6 +25,11 @@ Companion zero-floating-point Python standard-library verifiers (`verifiers/*.py
      $$\frac{39}{80} < g_4(7) = 28 - \kappa_P(G_{\#01}) \le \frac{1167}{1456}$$
      ($> 14.6\times$ Tomar's universal lower bound $\frac{1}{30}$), plus discrete verification of $g_4^L(t)$ ($t = 7..13$) and $\mathrm{MaxCut}(G_{10}) = L(G_{10}) = 39$.
 
+4. **Open Problems (Section 7):**
+   - **Open Problem 7.1:** Whether $\kappa(G_{\#01}) = \kappa_P(G_{\#01}) = \frac{39601}{1456}$ (equivalently $g_4(7) = \frac{1167}{1456}$) on the localized Voronoi defect annulus $\min_{m=1,\dots,9} Y_m(d) \in (\frac{1}{368}, \frac{53}{4})$ (numerically $[\frac{31}{4}, \frac{53}{4}]$).
+   - **Open Problem 7.2:** Whether $\kappa(J(7,3)) = \kappa_P(J(7,3)) = \frac{648}{5}$ once $S_7$-symmetry is broken, and the exact values of $\kappa_P^{S_8}(J(8,4))$, $L(J(8,4))$, $\kappa(J(8,4))$, and $\kappa_P(J(8,4))$.
+   - **Open Problem 7.3:** Whether the $S_7$-invariant degree-$4$ sum-of-squares relaxation on $J(7,3)$ breaks the $\frac{525}{4}$ zero-diagonal $V_3$ kernel barrier of Theorem 4.1 and reaches $\kappa_P^{S_7}(J(7,3)) = \frac{1575(8 - 3\sqrt{2})}{46}$.
+
 ---
 
 ## Repository Layout
