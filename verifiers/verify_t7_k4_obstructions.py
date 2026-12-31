@@ -10,13 +10,16 @@
      13 Aut(G)-orbits of all 5 remaining classes (#07, #05, #06, #01, #03) via cross-block 4-point
      Ptolemy margin transport + two-shell Delta_3 simplex bounding.
   4. Complete 4-stage zero-float verification of every packed closed class in verifiers/ (#02 = F_7,
-     #07, #05, #06, plus #01 and #03 automatically as soon as packed via --pack-from), proving
-     kappa(G) = kappa_P(G) = L(G) = 39601/1456 on each closed class.
+     #03, #07, #05, #06, plus #01 automatically as soon as packed via --pack-from), proving
+     kappa(G) = kappa_P(G) = L(G) = 39601/1456 on each closed class, together with Class #01's
+     global Aut(G_#01)-invariant Degree-2 ceiling (t7_g01_global_deg2_aut.json: kappa_P(G_#01) < 2201/80,
+     proving g_4(7) = 28 - kappa_P(G_#01) > 39/80 across all 7 classes) and outer Degree-3 complement
+     (t7_g01_outer_complement_deg3.json: Omega_{53/4}).
   5. Built-in < 2.8 MiB certificate packer (--pack-from <dir> --pack-classes <ids...>) ensuring every
      JSON file in verifiers/ is strictly < 3.5 MiB with zero nested archives for Hexagon anc/*.
   6. Exact combinatorial tripod ceiling g_4^{tripod}(t) = 1 - (5t-1)^2 / (8t(t+1)(2t-1)) for t = 7..13
      and affine Latin obstruction MaxCut(G_10) = L(G_10) = 39.
-  7. 12-mutant adversarial negative-control --selftest.
+  7. 14-mutant adversarial negative-control --selftest.
 """
 
 from __future__ import annotations
@@ -38,6 +41,9 @@ PACK_CHUNK_TARGET_BYTES = 2_800_000  # < 2.67 MiB per packed JSON chunk
 FORBIDDEN_ARCHIVE_EXTS = {".xz", ".gz", ".zip", ".tar", ".bz2", ".7z", ".zst", ".tgz"}
 
 TARGET_F7 = F(39601, 1456)
+G01_GLOBAL_CAP = F(2201, 80)  # 28 - 2201/80 = 39/80 > 12/25
+G01_UNIVERSAL_G4_FLOOR = F(39, 80)
+G01_OUTER_TAU = F(53, 4)
 
 FANO_LINES = (
     (0, 1, 3),
@@ -1029,8 +1035,10 @@ def build_pair_orbit_table(n_m: int, group_perms, pairs, p_idx: dict) -> tuple[l
     return orb2, n_orb
 
 
-def verify_global_deg2_cert_dict(cert: dict, claimed_cap: F | None = None) -> F:
+def verify_global_deg2_cert_dict(cert: dict, claimed_cap: F | None = None, expected_dc: tuple | None = None) -> F:
     dc = tuple(tuple(c) for c in cert["dual_cliques"])
+    if expected_dc is not None and dc != expected_dc:
+        raise ValueError("Graph dual_cliques mismatch against expected catalog class")
     n, _n_core, _cliques, edges, auts = build_k4_graph_and_auts_exact(dc, t=7)
     if n != int(cert["n_vertices"]) or len(auts) != int(cert["aut_order"]):
         raise ValueError("Graph metadata mismatch in Degree-2 certificate")
@@ -1347,6 +1355,30 @@ def verify_closed_remaining_class(cert_dir: Path, g_id: int, dc: tuple, y0_list:
     if u_comp > worst_u:
         worst_u = u_comp
     return total_strips, tau_f, worst_u
+
+
+def verify_class01_bounds_exact(cert_dir: Path) -> tuple[F, F, F]:
+    """Verifies Class #01 global Aut-invariant Degree-2 ceiling (< 2201/80, giving g_4(7) > 39/80)
+    and outer Aut-invariant Degree-3 complement on Omega_{53/4} (< 39601/1456)."""
+    dc1 = T7_CATALOG[0][1]
+    cert1_aut = load_json_exact(cert_dir / "t7_g01_global_deg2_aut.json")
+    u1_aut = verify_global_deg2_cert_dict(cert1_aut, claimed_cap=G01_GLOBAL_CAP, expected_dc=dc1)
+    g4_lb = F(28, 1) - u1_aut
+    if g4_lb <= G01_UNIVERSAL_G4_FLOOR:
+        raise ValueError(f"Universal g_4(7) lower bound {g4_lb} <= {G01_UNIVERSAL_G4_FLOOR}")
+
+    n1, nc1, clq1, ed1, auts1 = build_k4_graph_and_auts_exact(dc1)
+    u_cols1, _ = find_maximizers_and_orbits_exact(n1, nc1, clq1, ed1, auts1)
+    pairs1 = [(i, j) for i in range(n1) for j in range(i + 1, n1)]
+    p_idx1 = {p: k for k, p in enumerate(pairs1)}
+    zero_m1 = build_tripod_zero_indices_exact(u_cols1, pairs1)
+    comp1_cert = load_json_exact(cert_dir / "t7_g01_outer_complement_deg3.json")
+    if int(comp1_cert.get("graph_id", 1)) != 1 or int(comp1_cert.get("aut_order", len(auts1))) != len(auts1):
+        raise ValueError("Class #01 outer complement metadata mismatch")
+    u1_outer = verify_deg3_complement_t7_exact(
+        comp1_cert, n1, ed1, pairs1, p_idx1, auts1, zero_m1, expected_tau=G01_OUTER_TAU
+    )
+    return u1_aut, g4_lb, u1_outer
 
 
 def verify_f7_class02_packed(cert_dir: Path) -> tuple[int, F, F]:
@@ -1695,6 +1727,25 @@ def run_selftest(cert_dir: Path, cert4: dict, s1_data: dict, y0_by_g: dict[int, 
         "M12_voronoi_tag_in_complement",
         lambda: verify_deg3_complement_t7_exact(m12, n7, ed7, pairs7, p_idx7, auts7, zero_m7, expected_tau=tau7),
     )
+
+    # M13: Cross-graph certificate swap (Class #04 certificate presented as Class #01 global ceiling)
+    expect_fail(
+        "M13_cross_graph_cert_swap_g01",
+        lambda: verify_global_deg2_cert_dict(cert4, claimed_cap=G01_GLOBAL_CAP, expected_dc=T7_CATALOG[0][1]),
+    )
+
+    # M14: Tampered tau_max handoff on Class #01 outer Degree-3 complement
+    dc1 = T7_CATALOG[0][1]
+    n1, nc1, clq1, ed1, auts1 = build_k4_graph_and_auts_exact(dc1)
+    u_cols1, _ = find_maximizers_and_orbits_exact(n1, nc1, clq1, ed1, auts1)
+    pairs1 = [(i, j) for i in range(n1) for j in range(i + 1, n1)]
+    p_idx1 = {p: k for k, p in enumerate(pairs1)}
+    zero_m1 = build_tripod_zero_indices_exact(u_cols1, pairs1)
+    g01_outer = load_json_exact(cert_dir / "t7_g01_outer_complement_deg3.json")
+    expect_fail(
+        "M14_g01_outer_complement_tau_mismatch",
+        lambda: verify_deg3_complement_t7_exact(g01_outer, n1, ed1, pairs1, p_idx1, auts1, zero_m1, expected_tau=F(51, 4)),
+    )
     return passed
 
 
@@ -1728,11 +1779,11 @@ def main() -> None:
 
     t_g04_ns = time.perf_counter_ns()
     cert4 = load_json_exact(args.cert_dir / "t7_graph04_deg2_exact.json")
-    u4 = verify_global_deg2_cert_dict(cert4, claimed_cap=TARGET_F7)
+    u4 = verify_global_deg2_cert_dict(cert4, claimed_cap=TARGET_F7, expected_dc=T7_CATALOG[3][1])
     s1_data = load_json_exact(args.cert_dir / "t7_all5_stage1_analytic_balls.json")
     y0_by_g = verify_stage1_all5_zero_float(s1_data)
     print(
-        f"[2/6] Class #04 Elimination (U_4 = {fmt_dec_exact(u4)} < {fmt_dec_exact(TARGET_F7)}, margin > 1/{int(F(1)/(TARGET_F7 - u4))}) "
+        f"[2/6] Class #04 Elimination (U_4 = {fmt_dec_exact(u4)} < {fmt_dec_exact(TARGET_F7)}, margin > 1/{1 + int(F(1)/(TARGET_F7 - u4))}) "
         f"& Universal Stage 1 Across All 13 Orbits (#07,#05,#06,#01,#03) PASSED in {fmt_elapsed_ns(time.perf_counter_ns() - t_g04_ns)}"
     )
 
@@ -1744,7 +1795,7 @@ def main() -> None:
         closed_classes.append(2)
         print(
             f"      [Class #02 = F_7] {ns_f7:2d} strips + Deg-3 Omega_{{{tau_f7}}} | worst U = {fmt_dec_exact(wu_f7)} "
-            f"(margin > 1/{int(F(1)/(TARGET_F7 - wu_f7))}) in {fmt_elapsed_ns(time.perf_counter_ns() - t_f7_c)}"
+            f"(margin > 1/{1 + int(F(1)/(TARGET_F7 - wu_f7))}) in {fmt_elapsed_ns(time.perf_counter_ns() - t_f7_c)}"
         )
 
     for g_id, dc, _, _ in T7_REMAINING:
@@ -1754,14 +1805,27 @@ def main() -> None:
             n_st, tau_g, wu_g = verify_closed_remaining_class(args.cert_dir, g_id, dc, y0_by_g[g_id])
             closed_classes.append(g_id)
             print(
-                f"      [Class #{g_id:02d}]       {n_st:2d} strips + Deg-3 Omega_{{{tau_g}}} | worst U = {fmt_dec_exact(wu_g)} "
-                f"(margin > 1/{int(F(1)/(TARGET_F7 - wu_g))}) in {fmt_elapsed_ns(time.perf_counter_ns() - t_gc)}"
+                f"      [Class #{g_id:02d}]       {n_st:3d} strips + Deg-3 Omega_{{{tau_g}}} | worst U = {fmt_dec_exact(wu_g)} "
+                f"(margin > 1/{1 + int(F(1)/(TARGET_F7 - wu_g))}) in {fmt_elapsed_ns(time.perf_counter_ns() - t_gc)}"
             )
 
     closed_sorted = sorted(closed_classes)
     if args.require_all_7 and closed_sorted != [1, 2, 3, 4, 5, 6, 7]:
         raise RuntimeError(f"--require-all-7 failed: verified closed classes = {closed_sorted}")
     print(f"[3/6] Complete Stage 1+2+3 Zero-Float Closure Verified on {len(closed_sorted)}/7 t=7 Classes {closed_sorted} in {fmt_elapsed_ns(time.perf_counter_ns() - t_s23_ns)}")
+
+    g01_global_p = args.cert_dir / "t7_g01_global_deg2_aut.json"
+    g01_outer_p = args.cert_dir / "t7_g01_outer_complement_deg3.json"
+    u1_aut = None
+    g4_lb = None
+    if g01_global_p.exists() and g01_outer_p.exists():
+        t_g1_ns = time.perf_counter_ns()
+        u1_aut, g4_lb, u1_outer = verify_class01_bounds_exact(args.cert_dir)
+        print(
+            f"      [Class #01 Global & Outer] U_#01^Aut = {fmt_dec_exact(u1_aut)} < 2201/80 -> g_4(7) >= {fmt_dec_exact(g4_lb)} > 39/80; "
+            f"Deg-3 Omega_{{53/4}} U = {fmt_dec_exact(u1_outer)} (margin > 1/{1 + int(F(1)/(TARGET_F7 - u1_outer))}) "
+            f"in {fmt_elapsed_ns(time.perf_counter_ns() - t_g1_ns)}"
+        )
 
     t_pr_ns = time.perf_counter_ns()
     gw6, rk6, tri6 = verify_g06_exact_gw_sdp_28_witness()
@@ -1773,12 +1837,19 @@ def main() -> None:
 
     if args.selftest:
         t_st_ns = time.perf_counter_ns()
-        print("[5/6] Running 12-mutant adversarial negative-control selftest...")
+        print("[5/6] Running 14-mutant adversarial negative-control selftest...")
         n_mut = run_selftest(args.cert_dir, cert4, s1_data, y0_by_g)
-        print(f"      All {n_mut}/12 adversarial mutants REJECTED in {fmt_elapsed_ns(time.perf_counter_ns() - t_st_ns)}")
+        assert n_mut == 14
+        print(f"      All {n_mut}/14 adversarial mutants REJECTED in {fmt_elapsed_ns(time.perf_counter_ns() - t_st_ns)}")
 
     if closed_sorted == [1, 2, 3, 4, 5, 6, 7]:
         print(f"[6/6] ALL 7/7 t=7 K_4-OBSTRUCTIONS CLOSED: g_4(7) = g_4^P(7) = 1167/1456 PROVED ({fmt_elapsed_ns(time.perf_counter_ns() - t_all_ns)}).")
+    elif closed_sorted == [2, 3, 4, 5, 6, 7] and g4_lb is not None:
+        print(
+            f"[6/6] ALL CHECKS PASSED: 6/7 classes {closed_sorted} closed at <= 39601/1456 + Class #01 universal bound "
+            f"g_4(7) = 28 - kappa_P(G_#01) in [{fmt_dec_exact(g4_lb)}, {fmt_dec_exact(F(1167, 1456))}] (> 39/80) "
+            f"in {fmt_elapsed_ns(time.perf_counter_ns() - t_all_ns)}."
+        )
     else:
         pending = [g for g in range(1, 8) if g not in closed_sorted]
         print(f"[6/6] ALL CHECKS PASSED for {len(closed_sorted)}/7 closed classes {closed_sorted} (pending pack: {pending}) in {fmt_elapsed_ns(time.perf_counter_ns() - t_all_ns)}.")
