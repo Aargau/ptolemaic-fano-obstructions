@@ -1651,7 +1651,7 @@ def main() -> None:
 
     t_f7_ns = time.perf_counter_ns()
     f7_strips, f7_comp, worst_f7_u = verify_f7_complete(args.cert_dir)
-    f7_margin_inv = int(F(1) / (TARGET_F7 - worst_f7_u))
+    f7_margin_inv = 1 + int(F(1) / (TARGET_F7 - worst_f7_u))
     print(
         f"[4/6] Padded Fano F_7 Complete 4-Stage Proof kappa(F_7) = kappa_P(F_7) = L(F_7) = {TARGET_F7} "
         f"(21-Maximizer Orbit, 9 Strips + PSL(2,7) Deg-3 Complement, margin > 1/{f7_margin_inv}) "

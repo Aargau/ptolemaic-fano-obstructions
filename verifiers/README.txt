@@ -41,10 +41,12 @@ File Inventory:
      (235,199 dual packings at t = 7 -> 7 canonical classes, unique K_4
      edge-partition, |Aut(G)| = |Aut(G,K)|, exact MaxCut and tripod L),
      Class #04 Degree-2 elimination, universal 13-orbit Stage-1 local conical
-     isolation, complete Stage 1+2+3 zero-float closure of packed t = 7 classes,
-     Class #06 exact 1D S_3-invariant GW-SDP = 28 pencil and rank-6 witness,
-     g_4^{tripod}(t) for t = 7..13, MaxCut(G_10) = L(G_10) = 39, and 12-mutant
-     adversarial --selftest.
+     isolation, complete Stage 1+2+3 zero-float closure of 6/7 t = 7 classes
+     (#02 = F_7, #03, #04, #05, #06, #07), Class #01 global Aut-invariant
+     Degree-2 ceiling (< 2201/80 -> g_4(7) > 39/80) and outer Degree-3
+     complement (Omega_{53/4}), Class #06 exact 1D S_3-invariant GW-SDP = 28
+     pencil and rank-6 witness, g_4^{tripod}(t) for t = 7..13,
+     MaxCut(G_10) = L(G_10) = 39, and 14-mutant adversarial --selftest.
 
   3. j73_tripod_90_36_36_witness.json
      Punctured-Fano 3-colouring witness on J(7,3) realizing cross-edges (90, 36, 36)
@@ -67,8 +69,15 @@ File Inventory:
      strict local conical tripod isolation across all 13 Aut(G)-orbits of t = 7
      Classes #07, #05, #06, #01, and #03.
 
-  8. t7_g05_strips_1..3.json, t7_g05_complement_deg3.json,
+  8. t7_g03_strips_1..17.json, t7_g03_complement_deg3.json,
+     t7_g05_strips_1..3.json, t7_g05_complement_deg3.json,
      t7_g06_strips_1..4.json, t7_g06_complement_deg3.json,
      t7_g07_strips.json, t7_g07_complement_deg3.json
      Packed (< 3.0 MiB per file) Stage-2 Voronoi strip and Stage-3 Aut(G)-invariant
-     Degree-3 complement certificates closing Classes #05, #06, and #07 at <= 39601/1456.
+     Degree-3 complement certificates closing Classes #03, #05, #06, and #07 at <= 39601/1456.
+
+  9. t7_g01_global_deg2_aut.json & t7_g01_outer_complement_deg3.json
+     Global Aut(G_#01)-invariant Degree-2 rational certificate proving
+     kappa_P(G_#01) < 2201/80 (establishing g_4(7) = 28 - kappa_P(G_#01) > 39/80
+     unconditionally across all 235,199 t = 7 dual packings) and Aut(G_#01)-invariant
+     Degree-3 outer complement certificate on Omega_{53/4} (< 39601/1456).
